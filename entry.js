@@ -1,6 +1,15 @@
 'use strict';
 const repository = 'anakinjiangqianli-code/printlab-entry';
+const permanentDestination = 'https://printlab.pocketbay.app';
 let busy = false;
+function permanentTarget(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.pocketbay\.app$/.test(url.hostname)
+        || url.username || url.password || url.port || url.pathname !== '/' || url.search || url.hash) return null;
+    return url.origin + '/#/fleet';
+  } catch { return null; }
+}
 function destination(record, now = Date.now()) {
   if (record?.online !== true || typeof record.checked_at !== 'string') return null;
   const age = now - Date.parse(record.checked_at);
@@ -36,7 +45,7 @@ async function connect() {
   title.textContent = '正在连接工作台';
   message.textContent = '正在查找最新连接地址……';
   try {
-    const target = destination(await statusRecord());
+    const target = permanentTarget(permanentDestination) || destination(await statusRecord());
     if (target) {
       title.textContent = '工作台已连接';
       message.textContent = '即将打开登录页面；没有跳转时请点击“进入工作台”。';
